@@ -5,12 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#15803d" />
-    <meta name="description" content="Lista de compras do mercado com scanner de código de barras e soma do carrinho em tempo real." />
+    <meta name="description" content="Carrinho Esperto: lista de compras do mercado com scanner de código de barras e soma do carrinho em tempo real." />
+    <meta name="application-name" content="Carrinho Esperto" />
+    <meta name="apple-mobile-web-app-title" content="Carrinho Esperto" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2315803d'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14h6l5 26a4 4 0 0 0 4 3h22a4 4 0 0 0 4-3l3-16H18'/%3E%3Ccircle cx='26' cy='52' r='3' fill='%23fff'/%3E%3Ccircle cx='46' cy='52' r='3' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E" />
-    <title>Lista de compras do mercado</title>
+    <title>Carrinho Esperto</title>
     <style>
       :root {
         color-scheme: light dark;
@@ -64,6 +66,27 @@
         background: color-mix(in srgb, var(--bg) 94%, transparent);
         backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
       }
+      .brand { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.65rem; }
+      .brand-mark {
+        width: 2.25rem; height: 2.25rem; flex: none; border-radius: 0.65rem;
+        background: var(--accent); color: var(--on-accent);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .brand-mark svg.icon { width: 21px; height: 21px; }
+      .brand h1 { margin: 0; font-size: 1.15rem; line-height: 1.15; }
+      .brand p { margin: 0; font-size: 0.82rem; color: var(--dim); }
+      .sound-btn {
+        margin-left: auto; width: 2.75rem; height: 2.75rem; flex: none;
+        border: 1px solid var(--border); border-radius: 999px;
+        background: var(--surface); color: var(--accent-strong);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .sound-btn.off { color: var(--dim); }
+      .scanner-head-actions { display: flex; align-items: center; gap: 0.5rem; }
+      .scanner-head .sound-btn {
+        margin-left: 0; border: 0; background: rgba(255, 255, 255, 0.15); color: #fff;
+      }
+      .scanner-head .sound-btn.off { color: rgba(255, 255, 255, 0.55); }
       .top-actions { display: flex; gap: 0.5rem; }
       .btn-scan {
         flex: 1; height: 3.5rem; border: 0; border-radius: 1rem;
@@ -375,6 +398,14 @@
   <body>
     <main>
       <div class="topbar">
+        <header class="brand">
+          <span class="brand-mark" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg></span>
+          <div>
+            <h1>Carrinho Esperto</h1>
+            <p>Lista de compras com scanner e soma ao vivo</p>
+          </div>
+          <button type="button" class="sound-btn sound-toggle" aria-label="Som do bip ao escanear"></button>
+        </header>
         <div class="top-actions">
           <button type="button" class="btn-scan" id="btn-scan"></button>
           <button type="button" class="btn-add" id="btn-add"></button>
@@ -434,7 +465,9 @@
         cup: '<path d="m6 8 1.75 12.28a2 2 0 0 0 2 1.72h4.54a2 2 0 0 0 2-1.72L18 8"/><path d="M5 8h14"/><path d="m12 8 1-6h2"/>',
         spray: '<path d="M10 2h4"/><path d="M11 2v4h2V2"/><path d="M8 6h8l1 3v11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9Z"/><path d="M7 13h10"/>',
         droplet: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
-        bag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>'
+        bag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+        volumeOn: '<path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+        volumeOff: '<path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/>'
       };
       function icon(name) {
         return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + "</svg>";
@@ -455,7 +488,7 @@
 
       /* ===== Estado (localStorage) ===== */
       function emptyState() {
-        return { items: [], budgetCents: null, products: {}, frequent: {}, nextId: 1 };
+        return { items: [], budgetCents: null, products: {}, frequent: {}, nextId: 1, soundOn: true };
       }
       function loadState() {
         try {
@@ -468,6 +501,7 @@
           if (parsed.products && typeof parsed.products === "object") state.products = parsed.products;
           if (parsed.frequent && typeof parsed.frequent === "object") state.frequent = parsed.frequent;
           if (typeof parsed.nextId === "number" && parsed.nextId > 0) state.nextId = parsed.nextId;
+          if (typeof parsed.soundOn === "boolean") state.soundOn = parsed.soundOn;
           return state;
         } catch (e) {
           return emptyState();
@@ -1010,6 +1044,70 @@
         });
       }
 
+      /* ===== Bip de mercado (Web Audio, sem arquivo externo) ===== */
+      var audioCtx = null;
+      function primeAudio() {
+        /* Criar/resumir no gesto do usuário (toque) para o iPhone liberar o som */
+        try {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          return audioCtx;
+        } catch (e) { return null; }
+      }
+      function playBeep() {
+        var ctx = primeAudio();
+        if (!ctx) return;
+        function schedule() {
+          try {
+            var t = ctx.currentTime;
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = "square";
+            osc.frequency.value = 1400; /* agudo, tipo scanner de caixa */
+            gain.gain.setValueAtTime(0.0001, t);
+            gain.gain.exponentialRampToValueAtTime(0.12, t + 0.01);
+            gain.gain.setValueAtTime(0.12, t + 0.09);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.13);
+          } catch (e) { /* sem som neste aparelho; segue sem bip */ }
+        }
+        if (ctx.state === "suspended" && ctx.resume) {
+          ctx.resume().then(schedule).catch(schedule);
+        } else {
+          schedule();
+        }
+      }
+      function playScanFeedback() {
+        try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {}
+        if (state.soundOn) playBeep();
+      }
+      function renderSoundButtons() {
+        document.querySelectorAll(".sound-toggle").forEach(function (btn) {
+          btn.innerHTML = icon(state.soundOn ? "volumeOn" : "volumeOff");
+          btn.classList.toggle("off", !state.soundOn);
+          btn.setAttribute("aria-pressed", String(state.soundOn));
+          btn.setAttribute("aria-label",
+            state.soundOn ? "Desligar o som do bip ao escanear" : "Ligar o som do bip ao escanear");
+          btn.title = state.soundOn ? "Bip ligado" : "Bip desligado";
+        });
+      }
+      function wireSoundButtons(root) {
+        (root || document).querySelectorAll(".sound-toggle").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.soundOn = !state.soundOn;
+            save();
+            renderSoundButtons();
+            if (state.soundOn) playBeep(); /* confirma com um bip de teste */
+          });
+        });
+        renderSoundButtons();
+      }
+
       /* ===== Scanner de código de barras ===== */
       var scannerCleanup = null;
 
@@ -1028,11 +1126,14 @@
       }
 
       function openScanner() {
+        if (state.soundOn) primeAudio();
         var root = document.getElementById("scanner-root");
         root.innerHTML =
           '<div class="scanner" role="dialog" aria-modal="true" aria-label="Escanear produto">' +
           '<div class="scanner-head"><p>' + icon("scan") + "Escanear produto</p>" +
-          '<button type="button" class="scanner-close" id="scanner-close" aria-label="Fechar scanner">' + icon("x") + "</button></div>" +
+          '<span class="scanner-head-actions">' +
+          '<button type="button" class="sound-btn sound-toggle" aria-label="Som do bip ao escanear"></button>' +
+          '<button type="button" class="scanner-close" id="scanner-close" aria-label="Fechar scanner">' + icon("x") + "</button></span></div>" +
           '<div class="scanner-view">' +
           '<video id="scanner-video" playsinline muted aria-label="Imagem da câmera para leitura do código de barras"></video>' +
           '<div class="scanner-frame" id="scanner-frame"><div class="window"></div>' +
@@ -1071,13 +1172,14 @@
           root.innerHTML = "";
         }
         document.getElementById("scanner-close").addEventListener("click", closeScanner);
+        wireSoundButtons(root);
 
         function finish(code) {
           if (detected || cancelled) return;
           var clean = String(code).replace(/\D/g, "");
           if (clean.length < 6) return;
           detected = true;
-          try { if (navigator.vibrate) navigator.vibrate(80); } catch (e) {}
+          playScanFeedback(); /* bip de mercado + vibração curta */
           closeScanner();
           lookupBarcode(clean);
         }
@@ -1319,6 +1421,7 @@
       document.getElementById("btn-add").innerHTML = icon("plus") + "Item";
       document.getElementById("search-icon").innerHTML = icon("search");
       document.getElementById("notice-close").innerHTML = icon("x");
+      wireSoundButtons(document.querySelector(".brand"));
       document.getElementById("btn-scan").addEventListener("click", openScanner);
       document.getElementById("btn-add").addEventListener("click", function () { openItemModal(null); });
       document.getElementById("notice-close").addEventListener("click", function () {
