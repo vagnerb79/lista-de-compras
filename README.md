@@ -1,6 +1,6 @@
-# 🛒 Lista de compras do mercado
+# 🛒 Carrinho Esperto
 
-Aplicativo para montar a lista de compras, escanear o código de barras dos produtos no mercado e somar os preços no carrinho.
+Aplicativo para montar a lista de compras, escanear o código de barras dos produtos no mercado e somar os preços no carrinho. Ao escanear um produto, ele faz o bip clássico do scanner de supermercado e vibra no celular.
 
 ## ▶️ Abrir o aplicativo
 
@@ -9,7 +9,7 @@ Aplicativo para montar a lista de compras, escanear o código de barras dos prod
 ## Como funciona
 
 1. **Monte a lista** antes de sair de casa, com os itens que você precisa comprar.
-2. **No mercado, escaneie o código de barras** do produto com a câmera do celular para identificar o item.
+2. **No mercado, escaneie o código de barras** do produto com a câmera do celular para identificar o item. Quando o código é reconhecido, o aplicativo emite o bip do scanner e vibra, como no caixa do supermercado.
 3. **Digite o preço da etiqueta** da prateleira. O código de barras identifica o produto, mas não traz o preço — por isso o preço é digitado manualmente.
 4. **Some no carrinho:** conforme você pega os produtos, o aplicativo soma os preços e mostra o total da compra.
 5. **Orçamento opcional:** se quiser, defina um valor máximo para acompanhar quanto ainda pode gastar.
@@ -18,6 +18,7 @@ Aplicativo para montar a lista de compras, escanear o código de barras dos prod
 
 - Lista de compras para montar antes de ir ao mercado
 - Scanner de código de barras usando a câmera do celular
+- Bip de scanner de supermercado e vibração ao escanear um produto, com botão para ligar/desligar o som
 - Identificação do produto pelo código de barras
 - Registro do preço da etiqueta de cada produto
 - Soma dos preços no carrinho, com total da compra
