@@ -23,6 +23,7 @@ Aplicativo para montar a lista de compras, escanear o código de barras dos prod
 - Registro do preço da etiqueta de cada produto
 - Soma dos preços no carrinho, com total da compra
 - Orçamento opcional para controlar os gastos
+-  Alerta popup quando o total do carrinho ultrapassar o orçamento definido
 - Funciona direto no navegador, sem instalar nada
 
 ## Tecnologia
