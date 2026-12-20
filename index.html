@@ -26,6 +26,8 @@
         --accent-strong: #166534;
         --on-accent: #ffffff;
         --danger: #dc2626;
+        --danger-strong: #b91c1c;
+        --on-danger: #ffffff;
         --shadow: 0 1px 3px rgba(22, 36, 26, 0.08);
       }
       @media (prefers-color-scheme: dark) {
@@ -164,7 +166,7 @@
       .chip svg.icon { width: 16px; height: 16px; }
       .chip.active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 
-      section.group { margin-top: 1.5rem; }
+      section.group { margin-top: 1.5rem; scroll-margin-top: 11rem; }
       section.group > h2, .frequent > h2 {
         margin: 0; font-size: 0.8rem; font-weight: 700;
         text-transform: uppercase; letter-spacing: 0.05em; color: var(--dim);
@@ -320,6 +322,54 @@
         background: var(--surface-alt); font-weight: 600; font-size: 0.98rem;
       }
 
+      /* Alerta de orçamento ultrapassado (popup central) */
+      .budget-overlay {
+        position: fixed; inset: 0; z-index: 55; background: rgba(0, 0, 0, 0.55);
+        display: flex; align-items: center; justify-content: center; padding: 1rem;
+      }
+      .budget-alert {
+        width: 100%; max-width: 26rem; max-height: 92dvh; overflow-y: auto;
+        background: var(--surface); border-radius: 1.5rem;
+        padding: 1.5rem 1.25rem calc(1.25rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        text-align: center; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+        animation: budget-pop 0.18s ease-out;
+      }
+      @keyframes budget-pop {
+        from { transform: scale(0.94); }
+        to { transform: scale(1); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .budget-alert { animation: none; }
+        .budget-fill { transition: none; }
+      }
+      .budget-alert h2 { margin: 0; font-size: 1.4rem; line-height: 1.2; color: var(--danger); }
+      .budget-alert-text { margin: 0.5rem 0 0; font-size: 1.05rem; font-weight: 600; }
+      .budget-values {
+        margin: 1.1rem 0 0; padding: 0.9rem 1rem; border-radius: 1rem;
+        background: color-mix(in srgb, var(--danger) 9%, var(--surface));
+        display: flex; flex-direction: column; gap: 0.45rem; text-align: left;
+      }
+      .budget-values div {
+        display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+        font-size: 0.98rem;
+      }
+      .budget-values dt { color: var(--dim); }
+      .budget-values dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .budget-values .over-row {
+        color: var(--danger); font-size: 1.1rem;
+        border-top: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
+        padding-top: 0.55rem;
+      }
+      .budget-values .over-row dt { color: var(--danger); font-weight: 600; }
+      .budget-alert-actions { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 1.15rem; }
+      .btn-danger {
+        height: 3.5rem; border: 0; border-radius: 1rem;
+        background: var(--danger-strong); color: var(--on-danger);
+        font-size: 1rem; font-weight: 700;
+        display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+      }
+      .budget-alert-actions .btn-secondary { height: 3.25rem; }
+
       /* Scanner em tela cheia */
       .scanner {
         position: fixed; inset: 0; z-index: 50; background: #000; color: #fff;
@@ -441,6 +491,7 @@
     </footer>
 
     <div id="modal-root"></div>
+    <div id="budget-alert-root"></div>
     <div id="scanner-root"></div>
     <div id="loading-root"></div>
 
@@ -623,6 +674,94 @@
         noticeTimer = window.setTimeout(function () { box.hidden = true; }, 6000);
       }
 
+      /* ===== Alerta de orçamento ultrapassado =====
+         Dispara só no momento em que o total do carrinho cruza o limite
+         (escanear, marcar comprado, editar preço/quantidade ou reduzir o
+         orçamento para abaixo do total). Não repete enquanto continuar
+         acima: só alerta de novo se voltar a ficar abaixo e cruzar outra vez. */
+      var wasOverBudget = null; /* null = ainda não avaliado (carga inicial não alerta) */
+      var budgetAlertPending = false;
+      var forceBudgetAlert = false; /* orçamento reduzido para abaixo do total */
+
+      function scheduleBudgetCheck() {
+        if (budgetAlertPending) return;
+        budgetAlertPending = true;
+        /* Adia para depois do fechamento do modal que causou a mudança */
+        window.setTimeout(function () {
+          budgetAlertPending = false;
+          checkBudgetAlert();
+        }, 0);
+      }
+
+      function checkBudgetAlert() {
+        var t = totals();
+        var over = t.overBudget;
+        if (wasOverBudget === null) {
+          wasOverBudget = over;
+          forceBudgetAlert = false;
+          return;
+        }
+        if (over && (!wasOverBudget || forceBudgetAlert)) {
+          wasOverBudget = true;
+          forceBudgetAlert = false;
+          openBudgetAlert(t);
+          return;
+        }
+        wasOverBudget = over;
+        if (!over) forceBudgetAlert = false;
+      }
+
+      function closeBudgetAlert() {
+        document.getElementById("budget-alert-root").innerHTML = "";
+      }
+
+      function openBudgetAlert(t) {
+        var root = document.getElementById("budget-alert-root");
+        root.innerHTML =
+          '<div class="budget-overlay" id="budget-overlay">' +
+          '<div class="budget-alert" role="alertdialog" aria-modal="true" ' +
+          'aria-labelledby="budget-alert-title" aria-describedby="budget-alert-text">' +
+          '<h2 id="budget-alert-title">⚠️ Orçamento ultrapassado!</h2>' +
+          '<p class="budget-alert-text" id="budget-alert-text">Revisar produtos no carrinho!!</p>' +
+          '<dl class="budget-values">' +
+          "<div><dt>Orçamento</dt><dd>" + fmt(state.budgetCents) + "</dd></div>" +
+          "<div><dt>Total no carrinho</dt><dd>" + fmt(t.cart) + "</dd></div>" +
+          '<div class="over-row"><dt>Passou em</dt><dd>' + fmt(t.cart - state.budgetCents) + "</dd></div>" +
+          "</dl>" +
+          '<div class="budget-alert-actions">' +
+          '<button type="button" class="btn-danger" id="budget-review">' + icon("cart") + "Revisar carrinho</button>" +
+          '<button type="button" class="btn-secondary" id="budget-continue">Continuar mesmo assim</button>' +
+          "</div></div></div>";
+
+        playBudgetAlertFeedback();
+
+        document.getElementById("budget-overlay").addEventListener("click", function (e) {
+          if (e.target === e.currentTarget) closeBudgetAlert();
+        });
+        document.getElementById("budget-continue").addEventListener("click", closeBudgetAlert);
+        document.getElementById("budget-review").addEventListener("click", function () {
+          closeBudgetAlert();
+          /* Limpa busca/filtro para os comprados aparecerem e rola até eles */
+          categoryFilter = "todas";
+          searchText = "";
+          document.getElementById("search").value = "";
+          render();
+          var section = document.getElementById("cart-section");
+          var target = section || document.getElementById("summary");
+          var reduceMotion = window.matchMedia &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+          if (section) {
+            var heading = section.querySelector("h2");
+            if (heading) {
+              heading.setAttribute("tabindex", "-1");
+              heading.focus({ preventScroll: true });
+            }
+          }
+        });
+        document.getElementById("budget-review").focus();
+      }
+
       /* ===== Renderização ===== */
       function render() {
         var t = totals();
@@ -631,6 +770,7 @@
         renderFrequent(t);
         renderList(t);
         renderFooter(t);
+        scheduleBudgetCheck();
       }
 
       function renderSummary(t) {
@@ -768,7 +908,7 @@
             '<ul class="items">' + group.map(itemRowHtml).join("") + "</ul></section>";
         });
         if (visibleBought.length > 0) {
-          html += '<section class="group" aria-label="No carrinho"><div class="group-head"><h2>' +
+          html += '<section class="group" id="cart-section" aria-label="No carrinho"><div class="group-head"><h2>' +
             icon("cart") + 'No carrinho <span class="count">(' + visibleBought.length + ")</span></h2>";
           if (confirmClear) {
             html += '<span class="clear-confirm">' +
@@ -1016,7 +1156,7 @@
           '<form id="budget-form">' +
           priceFieldHtml("b-value", "Quanto você quer gastar no máximo?",
             priceToText(state.budgetCents),
-            "A barra no resumo mostra quanto do orçamento o carrinho já usou e avisa se passar.", true) +
+            "Se o total do carrinho passar desse valor, um alerta aparece na hora para você revisar os produtos.", true) +
           '<p class="form-error" id="b-error" role="alert" hidden></p>' +
           '<button type="submit" class="btn-primary">Salvar orçamento</button>' +
           (state.budgetCents !== null
@@ -1034,12 +1174,17 @@
             errorEl.hidden = false;
             return;
           }
+          var previousBudget = state.budgetCents;
           state.budgetCents = cents;
+          if ((previousBudget === null || cents < previousBudget) && cents < totals().cart) {
+            forceBudgetAlert = true;
+          }
           save(); render(); closeModal();
         });
         var removeBtn = document.getElementById("b-remove");
         if (removeBtn) removeBtn.addEventListener("click", function () {
           state.budgetCents = null;
+          forceBudgetAlert = false;
           save(); render(); closeModal();
         });
       }
@@ -1085,6 +1230,40 @@
       function playScanFeedback() {
         try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {}
         if (state.soundOn) playBeep();
+      }
+      /* Alerta curto de dois tons (diferente do bip do scanner) */
+      function playAlertSound() {
+        var ctx = primeAudio();
+        if (!ctx) return;
+        function schedule() {
+          try {
+            var start = ctx.currentTime;
+            [[880, 0], [659, 0.17]].forEach(function (tone) {
+              var t = start + tone[1];
+              var osc = ctx.createOscillator();
+              var gain = ctx.createGain();
+              osc.type = "sine";
+              osc.frequency.value = tone[0];
+              gain.gain.setValueAtTime(0.0001, t);
+              gain.gain.exponentialRampToValueAtTime(0.14, t + 0.015);
+              gain.gain.setValueAtTime(0.14, t + 0.1);
+              gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(t);
+              osc.stop(t + 0.16);
+            });
+          } catch (e) { /* sem som neste aparelho; segue só com o popup */ }
+        }
+        if (ctx.state === "suspended" && ctx.resume) {
+          ctx.resume().then(schedule).catch(schedule);
+        } else {
+          schedule();
+        }
+      }
+      function playBudgetAlertFeedback() {
+        try { if (navigator.vibrate) navigator.vibrate([140, 70, 140]); } catch (e) {}
+        if (state.soundOn) playAlertSound();
       }
       function renderSoundButtons() {
         document.querySelectorAll(".sound-toggle").forEach(function (btn) {
@@ -1433,7 +1612,9 @@
       });
       document.addEventListener("keydown", function (e) {
         if (e.key !== "Escape") return;
-        if (scannerCleanup) {
+        if (document.getElementById("budget-alert-root").firstChild) {
+          closeBudgetAlert();
+        } else if (scannerCleanup) {
           scannerCleanup();
           document.getElementById("scanner-root").innerHTML = "";
         } else {
