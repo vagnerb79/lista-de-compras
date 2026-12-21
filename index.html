@@ -11,6 +11,8 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2315803d'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14h6l5 26a4 4 0 0 0 4 3h22a4 4 0 0 0 4-3l3-16H18'/%3E%3Ccircle cx='26' cy='52' r='3' fill='%23fff'/%3E%3Ccircle cx='46' cy='52' r='3' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E" />
     <title>Carrinho Esperto</title>
     <style>
@@ -1622,6 +1624,15 @@
         }
       });
       render();
+    </script>
+    <script>
+      // PWA: registra o service worker (instalável + abre offline).
+      // Falha silenciosa onde não houver suporte ou em arquivo local.
+      if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("sw.js").catch(function () {});
+        });
+      }
     </script>
   </body>
 </html>
